@@ -62,9 +62,9 @@ else
 fi
 
 echo ""
-echo "Running metadata-fixer..."
+echo "Running takeout-metadata-restorer..."
 echo "--------------------------------------------------"
-PYTHONPATH="$ROOT/src" python -m metadata_fixer.main "$INPUT_DIR" "${EXTRA_ARGS[@]}"
+PYTHONPATH="$ROOT/src" python -m takeout_metadata_restorer.main "$INPUT_DIR" "${EXTRA_ARGS[@]}"
 echo "--------------------------------------------------"
 echo ""
 read -n 1 -s -r -p "Done! Press any key to close this window..."

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import exiftool
 
-from metadata_fixer.helpers import (
+from takeout_metadata_restorer.helpers import (
     IMAGE_EXTS,
     VIDEO_EXTS,
     canonical_ext,

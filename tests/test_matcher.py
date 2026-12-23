@@ -1,6 +1,6 @@
 import json
 
-from metadata_fixer.matcher import ScanResult, find_media_json_pairs
+from takeout_metadata_restorer.matcher import ScanResult, find_media_json_pairs
 
 
 def _touch(path, content="x"):

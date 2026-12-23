@@ -17,14 +17,14 @@ except ModuleNotFoundError:
     sys.exit(1)
 
 # Imported after the exiftool guard above so the friendly error fires first.
-from metadata_fixer.helpers import format_bytes
-from metadata_fixer.matcher import find_media_json_pairs
-from metadata_fixer.staging import (
+from takeout_metadata_restorer.helpers import format_bytes
+from takeout_metadata_restorer.matcher import find_media_json_pairs
+from takeout_metadata_restorer.staging import (
     copy_folder_to_staging,
     extract_and_merge_zips,
     finalize_clean_output,
 )
-from metadata_fixer.worker import worker_process_batch
+from takeout_metadata_restorer.worker import worker_process_batch
 
 # Constants
 CHUNK_SIZE = 100

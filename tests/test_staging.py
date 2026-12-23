@@ -2,7 +2,7 @@ import zipfile
 
 import pytest
 
-from metadata_fixer.staging import (
+from takeout_metadata_restorer.staging import (
     copy_folder_to_staging,
     extract_and_merge_zips,
     finalize_clean_output,

@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "metadata-fixer"
+name = "takeout-metadata-restorer"
 version = "0.1.0"
 description = "Fix metadata of Google Photos Takeout exports"
 requires-python = ">=3.11"
@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-metadata-fixer = "metadata_fixer.main:main"
+takeout-metadata-restorer = "takeout_metadata_restorer.main:main"
 
 [project.optional-dependencies]
 dev = [
@@ -56,4 +56,4 @@ update_changelog_on_bump = true
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
-addopts = "--cov=metadata_fixer --cov-report=term-missing --cov-report=xml --junitxml=junit.xml"
+addopts = "--cov=takeout_metadata_restorer --cov-report=term-missing --cov-report=xml --junitxml=junit.xml"

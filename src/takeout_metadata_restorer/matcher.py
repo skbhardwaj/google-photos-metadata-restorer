@@ -3,7 +3,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from metadata_fixer.helpers import (
+from takeout_metadata_restorer.helpers import (
     MEDIA_EXTS,
     VIDEO_EXTS,
     find_matching_json,

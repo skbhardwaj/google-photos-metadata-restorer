@@ -3,7 +3,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from metadata_fixer.helpers import MEDIA_EXTS
+from takeout_metadata_restorer.helpers import MEDIA_EXTS
 
 
 def extract_and_merge_zips(zip_dir: Path, staging_dir: Path) -> int:

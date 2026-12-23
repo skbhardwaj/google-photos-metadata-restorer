@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from metadata_fixer.helpers import (
+from takeout_metadata_restorer.helpers import (
     canonical_ext,
     find_matching_json,
     find_sibling_json,
