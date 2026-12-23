@@ -3,7 +3,7 @@ import shutil
 
 import pytest
 
-from metadata_fixer.worker import worker_process_batch
+from takeout_metadata_restorer.worker import worker_process_batch
 
 pytestmark = pytest.mark.skipif(
     not shutil.which("exiftool"), reason="exiftool not on PATH"

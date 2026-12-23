@@ -1,4 +1,4 @@
-# metadata-fixer
+# takeout-metadata-restorer
 
 Utility to fix metadata of Google Photos Takeout exports.
 
@@ -71,46 +71,46 @@ pip install -e ".[dev]"
 `pyproject.toml` declares the runtime dependency
 [PyExifTool](https://pypi.org/project/PyExifTool/) (the Python wrapper used
 to call ExifTool) plus the `dev` extra (`pytest`, `pytest-cov`, `ruff`,
-`ty`, `commitizen`, `pre-commit`). This also installs the `metadata-fixer`
+`ty`, `commitizen`, `pre-commit`). This also installs the `takeout-metadata-restorer`
 command.
 
 ## Usage
 
-Once installed, the `metadata-fixer` command is equivalent to
-`python -m metadata_fixer.main` — all examples below can use either.
+Once installed, the `takeout-metadata-restorer` command is equivalent to
+`python -m takeout_metadata_restorer.main` — all examples below can use either.
 
 In-place sync of an extracted Takeout folder:
 
 ```sh
-metadata-fixer "<path-to-extracted-takeout-folder>"
+takeout-metadata-restorer "<path-to-extracted-takeout-folder>"
 ```
 
 Sync straight from downloaded Takeout zips into a clean output folder
 (originals untouched, `.json` files stripped):
 
 ```sh
-metadata-fixer "<folder-containing-zips>" --from-zips -o "<output-folder>"
+takeout-metadata-restorer "<folder-containing-zips>" --from-zips -o "<output-folder>"
 ```
 
 Or copy an extracted folder and produce a clean output:
 
 ```sh
-metadata-fixer "<extracted-folder>" -o "<output-folder>"
+takeout-metadata-restorer "<extracted-folder>" -o "<output-folder>"
 ```
 
 Options:
 
 ```sh
-metadata-fixer "<folder>" --workers 4        # limit parallelism
-metadata-fixer "<folder>" --overwrite-dates  # JSON dates win over EXIF
-metadata-fixer "<folder>" --no-fs-time       # skip OS timestamp sync
-metadata-fixer "<folder>" -o out --keep-temp # keep staging dir + .json files
+takeout-metadata-restorer "<folder>" --workers 4        # limit parallelism
+takeout-metadata-restorer "<folder>" --overwrite-dates  # JSON dates win over EXIF
+takeout-metadata-restorer "<folder>" --no-fs-time       # skip OS timestamp sync
+takeout-metadata-restorer "<folder>" -o out --keep-temp # keep staging dir + .json files
 ```
 
 Preview changes without modifying anything:
 
 ```sh
-metadata-fixer "<path>" --dry-run
+takeout-metadata-restorer "<path>" --dry-run
 ```
 
 > **Note:** `--dry-run` combined with `--from-zips` still extracts the archives
@@ -129,19 +129,19 @@ command-line flags. Both check for Python 3 and ExifTool, install
 supported), whether it contains `.zip` files, and an optional clean output
 folder (defaults to `<input>_Clean_Output` next to the input).
 
-- **macOS:** double-click `scripts/run_metadata_fixer.command` (or run
-  `./scripts/run_metadata_fixer.command`). Creates/uses a local `.venv` so pip
+- **macOS:** double-click `scripts/run_takeout_metadata_restorer.command` (or run
+  `./scripts/run_takeout_metadata_restorer.command`). Creates/uses a local `.venv` so pip
   installs never touch system Python.
-- **Windows:** double-click `scripts/run_metadata_fixer.bat`. Installs `PyExifTool`
+- **Windows:** double-click `scripts/run_takeout_metadata_restorer.bat`. Installs `PyExifTool`
   into the detected `py`/`python`.
 
 Note: the launchers don't expose `--dry-run`, `--workers`, or
-`--overwrite-dates` — use `metadata-fixer` (or `python -m metadata_fixer.main`) directly for those.
+`--overwrite-dates` — use `takeout-metadata-restorer` (or `python -m takeout_metadata_restorer.main`) directly for those.
 
 ## Testing
 
 ```sh
-python -m pytest    # runs with coverage (--cov=metadata_fixer, term-missing report)
+python -m pytest    # runs with coverage (--cov=takeout_metadata_restorer, term-missing report)
 ```
 
 Covers the pure logic layers — JSON name matching (`helpers.py`), folder
@@ -231,8 +231,8 @@ MIT — see [LICENSE](LICENSE).
 ## Code Structure
 
 ```bash
-metadata-fixer/
-├── src/metadata_fixer/          # installable package (src layout)
+takeout-metadata-restorer/
+├── src/takeout_metadata_restorer/          # installable package (src layout)
 │   ├── __init__.py
 │   ├── main.py                  # CLI + run() orchestration
 │   ├── helpers.py               # pure parsing/matching/sniffing utils
@@ -240,8 +240,8 @@ metadata-fixer/
 │   ├── worker.py                # ExifTool batch writer (ProcessPoolExecutor worker)
 │   └── staging.py               # zip extraction, staging copy, clean-output finalize
 ├── scripts/                     # double-click launchers (no CLI needed)
-│   ├── run_metadata_fixer.command  # macOS
-│   └── run_metadata_fixer.bat      # Windows
+│   ├── run_takeout_metadata_restorer.command  # macOS
+│   └── run_takeout_metadata_restorer.bat      # Windows
 ├── tests/                       # pytest suite (helpers, matcher, staging, worker)
 ├── setup.sh                     # one-command setup (venv + deps + hooks)
 ├── pyproject.toml               # project metadata, deps, ruff + pytest + cz config

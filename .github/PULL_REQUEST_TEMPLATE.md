@@ -1,6 +1,6 @@
 # Checklist
 
-- [x] Resolves https://github.com/skbhardwaj/metadata-fixer/issues/XXXX
+- [x] Resolves https://github.com/skbhardwaj/takeout-metadata-restorer/issues/XXXX
 - [x] Tested
 - [x] **Remember to delete branch after merge/close** 🗑️
 
