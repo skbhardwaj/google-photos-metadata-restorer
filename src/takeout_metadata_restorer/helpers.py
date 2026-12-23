@@ -14,6 +14,7 @@ MEDIA_EXTS = {
     ".gif",
     ".tiff",
     ".tif",
+    ".dng",
     ".mp4",
     ".mov",
     ".m4v",
@@ -32,6 +33,7 @@ IMAGE_EXTS = {
     ".gif",
     ".tiff",
     ".tif",
+    ".dng",
 }
 
 # Still-image extensions that can own a JSON sidecar for a Live Photo pair
@@ -232,7 +234,7 @@ def parse_json_metadata(
     unix_ts = None
 
     ts_str = data.get("photoTakenTime", {}).get("timestamp")
-    if ts_str and ts_str.isdigit():
+    if ts_str is not None and str(ts_str).isdigit():
         unix_ts = int(ts_str)
         dt = datetime.fromtimestamp(unix_ts, tz=UTC)
         formatted_dt = dt.strftime("%Y:%m:%d %H:%M:%S")

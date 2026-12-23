@@ -3,6 +3,8 @@ import json
 import pytest
 
 from takeout_metadata_restorer.helpers import (
+    IMAGE_EXTS,
+    MEDIA_EXTS,
     canonical_ext,
     find_matching_json,
     find_sibling_json,
@@ -29,6 +31,12 @@ class TestCanonicalExt:
     )
     def test_aliases(self, suffix, expected):
         assert canonical_ext(suffix) == expected
+
+
+class TestSupportedExtensions:
+    def test_dng_is_supported_as_image(self):
+        assert ".dng" in MEDIA_EXTS
+        assert ".dng" in IMAGE_EXTS
 
 
 class TestSniffImageExt:
@@ -169,6 +177,17 @@ class TestParseJsonMetadata:
         tags, _ = parse_json_metadata(jf, is_video=True)
         assert tags["TrackCreateDate"] == tags["DateTimeOriginal"]
         assert tags["MediaModifyDate"] == tags["DateTimeOriginal"]
+
+    def test_numeric_timestamp(self, tmp_path):
+        jf = _write_json(
+            tmp_path / "p.jpg.json",
+            {
+                "photoTakenTime": {"timestamp": self.TS},
+            },
+        )
+        tags, ts = parse_json_metadata(jf, is_video=False)
+        assert ts == self.TS
+        assert tags["DateTimeOriginal"] == "2024:01:15 09:50:00"
 
     def test_zero_geo_skipped(self, tmp_path):
         jf = _write_json(
