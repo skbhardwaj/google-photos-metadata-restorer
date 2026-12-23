@@ -1,0 +1,17 @@
+# Normalize line endings to LF on checkout (shell scripts break with CRLF)
+* text=auto eol=lf
+
+# Shell scripts must always be LF
+*.sh        text eol=lf
+*.command   text eol=lf
+
+# Windows batch files keep CRLF
+*.bat       text eol=crlf
+
+# Binary files
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.zip   binary
