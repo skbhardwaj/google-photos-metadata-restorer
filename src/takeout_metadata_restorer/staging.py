@@ -6,6 +6,27 @@ from pathlib import Path
 from takeout_metadata_restorer.helpers import MEDIA_EXTS
 
 
+def reset_staging_directory(staging_dir: Path) -> None:
+    """Remove stale staging content before a new extraction or copy."""
+    if staging_dir.is_symlink() or staging_dir.is_file():
+        staging_dir.unlink()
+    elif staging_dir.exists():
+        shutil.rmtree(staging_dir)
+
+
+def validate_staging_separation(source_dir: Path, staging_dir: Path) -> None:
+    """Prevent staging and source directories from overlapping."""
+    source_root = source_dir.resolve()
+    staging_root = staging_dir.resolve()
+    if staging_root.is_relative_to(source_root) or source_root.is_relative_to(
+        staging_root
+    ):
+        raise ValueError(
+            f"Staging directory '{staging_dir}' must not overlap input folder "
+            f"'{source_dir}'."
+        )
+
+
 def extract_and_merge_zips(zip_dir: Path, staging_dir: Path) -> int:
     """
     Extracts all .zip files in zip_dir into a single merged staging_dir.
@@ -24,7 +45,10 @@ def extract_and_merge_zips(zip_dir: Path, staging_dir: Path) -> int:
     print(
         f"Found {len(zip_files)} zip archive(s). Extracting and merging into staging folder..."
     )
+    validate_staging_separation(zip_dir, staging_dir)
+    reset_staging_directory(staging_dir)
     staging_dir.mkdir(parents=True, exist_ok=True)
+    staging_root = staging_dir.resolve()
 
     for idx, zpath in enumerate(zip_files, 1):
         print(f"  [{idx}/{len(zip_files)}] Extracting {zpath.name}...")
@@ -34,8 +58,10 @@ def extract_and_merge_zips(zip_dir: Path, staging_dir: Path) -> int:
                     if member.is_dir():
                         continue
                     # Protect against Zip Slip path traversal
-                    target_path = (staging_dir / member.filename).resolve()
-                    if not str(target_path).startswith(str(staging_dir.resolve())):
+                    target_path = (staging_root / member.filename).resolve()
+                    try:
+                        target_path.relative_to(staging_root)
+                    except ValueError:
                         continue
                     target_path.parent.mkdir(parents=True, exist_ok=True)
                     with zf.open(member) as src, open(target_path, "wb") as dst:
@@ -57,6 +83,8 @@ def copy_folder_to_staging(source_dir: Path, staging_dir: Path):
         staging_dir: Path to the staging directory
     """
     print(f"Copying '{source_dir}' to staging directory '{staging_dir}'...")
+    validate_staging_separation(source_dir, staging_dir)
+    reset_staging_directory(staging_dir)
     shutil.copytree(source_dir, staging_dir, dirs_exist_ok=True)
 
 

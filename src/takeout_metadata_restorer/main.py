@@ -31,6 +31,17 @@ CHUNK_SIZE = 100
 STAGING_DIR_NAME = "_takeout_staging"
 
 
+def _positive_int(value: str) -> int:
+    """Argparse converter for positive worker counts."""
+    try:
+        result = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be an integer") from exc
+    if result < 1:
+        raise argparse.ArgumentTypeError("must be greater than zero")
+    return result
+
+
 def _clear_stale_logs(log_dir: Path):
     """
     Clears stale log files from the specified directory.
@@ -285,7 +296,7 @@ def main() -> int:
         parser.add_argument(
             "-w",
             "--workers",
-            type=int,
+            type=_positive_int,
             default=min(8, os.cpu_count() or 4),
             help="Number of parallel ExifTool worker processes (default: up to 8)",
         )

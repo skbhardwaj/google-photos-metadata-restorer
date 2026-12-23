@@ -40,6 +40,7 @@ def worker_process_batch(
         common_args=["-overwrite_original", "-api", "QuickTimeUTC=1"]
     ) as et:
         existing_meta_map = {}
+        existing_meta_read_failed = False
         if not overwrite_dates and batch:
             media_paths = [str(m) for m, _ in batch]
             try:
@@ -50,6 +51,7 @@ def worker_process_batch(
                 for item in meta_list:
                     existing_meta_map[Path(item["SourceFile"]).resolve()] = item
             except Exception as e:
+                existing_meta_read_failed = True
                 errors.append(f"Batch read error: {e}")
 
         for media, json_path in batch:
@@ -60,7 +62,11 @@ def worker_process_batch(
                     continue
 
                 existing_meta = existing_meta_map.get(media.resolve(), {})
-                if not overwrite_dates and has_valid_existing_date(existing_meta):
+                if not overwrite_dates and (
+                    existing_meta_read_failed or has_valid_existing_date(existing_meta)
+                ):
+                    if existing_meta_read_failed:
+                        unix_ts = None
                     for date_tag in (
                         "DateTimeOriginal",
                         "CreateDate",
@@ -96,9 +102,12 @@ def worker_process_batch(
                     # extension, then move it back over the original name.
                     target = media
                     tmp_path = None
-                    if canonical_ext(media.suffix) in IMAGE_EXTS:
+                    media_ext = canonical_ext(media.suffix)
+                    if media_ext in IMAGE_EXTS:
                         real_ext = sniff_image_ext(media)
-                        if real_ext and real_ext != canonical_ext(media.suffix):
+                        # DNG is TIFF-based, so its header alone cannot distinguish it.
+                        is_dng_tiff = media_ext == ".dng" and real_ext == ".tiff"
+                        if real_ext and real_ext != media_ext and not is_dng_tiff:
                             tmp_path = media.parent / f"{media.name}.tmp{real_ext}"
                             shutil.copyfile(media, tmp_path)
                             target = tmp_path

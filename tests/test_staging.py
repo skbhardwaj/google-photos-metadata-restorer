@@ -17,6 +17,39 @@ def _make_zip(path, members):
 
 
 class TestExtractAndMergeZips:
+    def test_rejects_staging_inside_zip_folder(self, tmp_path):
+        zdir = tmp_path / "zips"
+        zdir.mkdir()
+        _make_zip(zdir / "a.zip", {"new.jpg": "new"})
+        staging = zdir / "_takeout_staging"
+
+        with pytest.raises(ValueError, match="must not overlap"):
+            extract_and_merge_zips(zdir, staging)
+
+    def test_replaces_stale_staging_content(self, tmp_path):
+        zdir = tmp_path / "zips"
+        zdir.mkdir()
+        _make_zip(zdir / "a.zip", {"new.jpg": "new"})
+        staging = tmp_path / "staging"
+        (staging / "old").mkdir(parents=True)
+        (staging / "old" / "stale.jpg").write_text("stale")
+
+        extract_and_merge_zips(zdir, staging)
+
+        assert (staging / "new.jpg").exists()
+        assert not (staging / "old").exists()
+
+    def test_replaces_staging_file(self, tmp_path):
+        zdir = tmp_path / "zips"
+        zdir.mkdir()
+        _make_zip(zdir / "a.zip", {"new.jpg": "new"})
+        staging = tmp_path / "staging"
+        staging.write_text("stale")
+
+        extract_and_merge_zips(zdir, staging)
+
+        assert (staging / "new.jpg").read_text() == "new"
+
     def test_extracts_all_zips_merged(self, tmp_path):
         zdir = tmp_path / "zips"
         zdir.mkdir()
@@ -60,8 +93,65 @@ class TestExtractAndMergeZips:
         assert not (tmp_path / "escape.txt").exists()
         assert not (staging.parent / "escape.txt").exists()
 
+    def test_sibling_prefix_traversal_blocked(self, tmp_path):
+        zdir = tmp_path / "zips"
+        zdir.mkdir()
+        staging = tmp_path / "_takeout_staging"
+        escaped = tmp_path / "_takeout_staging_evil" / "escape.txt"
+        _make_zip(
+            zdir / "evil.zip",
+            {"../_takeout_staging_evil/escape.txt": "pwned", "safe.jpg": "ok"},
+        )
+
+        extract_and_merge_zips(zdir, staging)
+
+        assert (staging / "safe.jpg").exists()
+        assert not escaped.exists()
+
 
 class TestCopyFolderToStaging:
+    def test_rejects_staging_inside_source_folder(self, tmp_path):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "photo.jpg").write_text("photo")
+        staging = src / "_takeout_staging"
+
+        with pytest.raises(ValueError, match="must not overlap"):
+            copy_folder_to_staging(src, staging)
+
+    def test_rejects_source_inside_staging_folder(self, tmp_path):
+        staging = tmp_path / "_takeout_staging"
+        src = staging / "src"
+        src.mkdir(parents=True)
+        (src / "photo.jpg").write_text("photo")
+
+        with pytest.raises(ValueError, match="must not overlap"):
+            copy_folder_to_staging(src, staging)
+
+    def test_replaces_stale_staging_content(self, tmp_path):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "new.jpg").write_text("new")
+        staging = tmp_path / "staging"
+        (staging / "old").mkdir(parents=True)
+        (staging / "old" / "stale.jpg").write_text("stale")
+
+        copy_folder_to_staging(src, staging)
+
+        assert (staging / "new.jpg").exists()
+        assert not (staging / "old").exists()
+
+    def test_replaces_staging_file(self, tmp_path):
+        src = tmp_path / "src"
+        src.mkdir()
+        (src / "new.jpg").write_text("new")
+        staging = tmp_path / "staging"
+        staging.write_text("stale")
+
+        copy_folder_to_staging(src, staging)
+
+        assert (staging / "new.jpg").read_text() == "new"
+
     def test_copies_tree(self, tmp_path):
         src = tmp_path / "src"
         (src / "sub").mkdir(parents=True)
