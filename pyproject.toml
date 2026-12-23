@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "metadata-fixer"
+version = "0.1.0"
+description = "Fix metadata of Google Photos Takeout exports"
+requires-python = ">=3.11"
+dependencies = [
+    "PyExifTool",
+]
+
+[project.scripts]
+metadata-fixer = "metadata_fixer.main:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov",
+    "ruff",
+    "ty",
+    "commitizen",
+    "pre-commit",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+    "C4",   # flake8-comprehensions
+    "RUF",  # ruff-specific
+]
+# E501 is left to ruff-format (which can't split long strings/comments anyway);
+# BLE001/S112 are intentional: the worker collects per-file errors so one bad
+# file can't kill a batch, and JSON title parsing is best-effort.
+ignore = ["E501", "BLE001", "S112"]
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version = "0.1.0"
+tag_format = "v$version"
+version_scheme = "semver"
+version_type = "semver"
+changelog_file = "CHANGELOG.md"
+update_changelog_on_bump = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "--cov=metadata_fixer --cov-report=term-missing --cov-report=xml --junitxml=junit.xml"

@@ -1,0 +1,41 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty type check
+        entry: ty check
+        language: python
+        additional_dependencies:
+          - ty
+          - PyExifTool
+          - pytest
+          - pytest-cov
+        pass_filenames: false
+        always_run: true
+
+      - id: pytest
+        name: pytest
+        entry: python -m pytest
+        language: python
+        additional_dependencies:
+          - pytest>=8.0
+          - pytest-cov
+          - PyExifTool
+        pass_filenames: false
+        always_run: true
+
+      - id: commitizen
+        name: commitizen check
+        entry: cz check --commit-msg-file
+        language: python
+        additional_dependencies:
+          - commitizen
+        stages: [commit-msg]
